@@ -95,6 +95,8 @@ kspace_modify mesh 100 100 100 order 7
 
 Note that the `esp` accuracy argument is a target parameter used by the solver setup. The realized force/energy error depends on the system, cutoff, mesh, and pair style, so tighter settings may be needed for strict reproducibility.
 
+⭐ **Found ESP useful?** A GitHub star helps other researchers discover our work and lets us know it has been helpful to you.
+
 ## GROMACS Dataset
 The folders "[LysoProtein/](./LysoProtein/)", "[Transmembrane/](./Transmembrane/)", and "[Li-ion-Electrolyte/](./Li-ion-Electrolyte/)" contain the GROMACS input files for the lysozyme protein, the transmembrane bovine bc1 complex, and Li-ion aqueous electrolytes, respectively. The transmembrane input files were downloaded from [MemProt MD](https://memprotmd.bioch.ox.ac.uk/_ref/mpstruc/transmembrane-proteins-alpha-helical/_sim/1sqq_default_dppc/Chain.D/) and have been slightly modified in terms of the .mdp and README files to ensure compatibility with the current version of GROMACS. 
 
@@ -103,7 +105,7 @@ The folder [`LAMMPS-Water/`](./LAMMPS-Water) contains a LAMMPS input script and 
 
 # Citing
 
-If LAMMPS-ESP is useful in your work, please star this repository and cite both the software and the reference below.
+If LAMMPS-ESP is useful in your work, please cite both the software and the reference below.
 
 ### Preferred citation (BibTeX)
 ```bibtex

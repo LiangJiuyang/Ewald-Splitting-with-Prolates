@@ -676,10 +676,15 @@ void ESP::compute(int eflag, int vflag)
     double virial_all[6];
     MPI_Allreduce(virial,virial_all,6,MPI_DOUBLE,MPI_SUM,world);
     for (i = 0; i < 6; i++) virial[i] = 0.5*qscale*volume*virial_all[i];
+
+    // background energy scales as 1/volume, so it also contributes to the pressure
+    // Ewald and PPPM leave this out, thus their pressure depends on g_ewald if qsum != 0
+
+    for (i = 0; i < 3; i++) virial[i] -= qscale*esp_background*qsum*qsum/volume;
   }
 
   // per-atom energy/virial
-  // energy includes self-energy correction
+  // energy includes self-energy and neutralizing background corrections
   // ntotal accounts for TIP4P tallying eatom/vatom for ghost atoms
 
   if (evflag_atom) {
@@ -700,6 +705,8 @@ void ESP::compute(int eflag, int vflag)
     if (vflag_atom) {
       for (i = 0; i < ntotal; i++)
         for (j = 0; j < 6; j++) vatom[i][j] *= 0.5*qscale;
+      for (i = 0; i < nlocal; i++)
+        for (j = 0; j < 3; j++) vatom[i][j] -= qscale*esp_background*q[i]*qsum/volume;
     }
   }
 

@@ -506,6 +506,12 @@ Note that the long-range electrostatic solvers in LAMMPS assume conducting
 metal (tinfoil) boundary conditions for both charge and dipole
 interactions. Vacuum boundary conditions are not currently supported.
 
+For a system with a net charge, the *esp*, *ewald*, and *pppm* styles
+include the energy of a uniform neutralizing background.  The *esp* style
+also includes the pressure of that background.  The *ewald* and *pppm*
+styles do not, so for such systems their pressure depends on the
+*gewald* setting and will not match that of *esp*.
+
 The *ewald/disp*, *ewald*, *esp*, *pppm*, and *msm* styles support
 non-orthogonal (triclinic symmetry) simulation boxes. However,
 triclinic simulation cells may not yet be supported by all suffix

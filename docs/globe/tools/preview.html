@@ -7,10 +7,12 @@
   <link rel="stylesheet" href="../style.css">
   <style>
     html, body { background: transparent; }
+    body { display: block; height: auto; min-height: 0; }
     main { position: relative; width: 1000px; height: 430px; margin: 0; padding: 0; border-radius: 14px; overflow: hidden; }
     #stage { height: 430px; }
     .text { position: absolute; left: 610px; top: 150px; width: 340px; }
     h1 { font-size: 40px; }
+    .labels span { transition: none; }
   </style>
   <script type="importmap">
     { "imports": { "three": "../vendor/three/three.module.min.js" } }

@@ -311,7 +311,7 @@ Last updated in December 2026. If a paper is missing, please open an issue.
 ### ESP around the world
 
 <p align="center">
-  <a href="https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/"><img src="docs/images/citation-globe.png" alt="Three views of a globe with markers on the countries and regions of researchers who refer to ESP" width="75%"></a>
+  <a href="https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/"><img src="docs/images/citation-globe.png" alt="A globe with water molecules above the countries and regions of researchers who refer to ESP" width="75%"></a>
 </p>
 
 The [interactive map](https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/) shows the 14 countries and regions of researchers who refer to ESP in their work. The locations are the author affiliations of 22 works that cite the ESP paper, 9 of them self-citations ([OpenAlex](https://openalex.org), 24 December 2026).

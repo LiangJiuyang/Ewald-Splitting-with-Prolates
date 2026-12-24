@@ -7,9 +7,9 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
 
 const DEG = Math.PI / 180;
 const FOV = 30;
-const ATOM_SPACING = 1.45; // degrees
-const MOLECULE = 0.027; // radius of the oxygen atom, in units of the globe radius
-const CLUSTER_SPACING = 0.04; // distance scale between the molecules of one place
+const ATOM_SPACING = 1.05; // degrees
+const MOLECULE = 0.025; // radius of the oxygen atom, in units of the globe radius
+const CLUSTER_SPACING = 0.041; // distance scale between the molecules of one place
 const SUN = new THREE.Vector3(-0.62, 0.58, 0.53).normalize(); // relative to the camera
 const NEAR = 0.86; // distance of the camera when a place is selected, relative to the full view
 
@@ -52,8 +52,8 @@ function landAtoms(land, pixelScale) {
   const random = randomNumbers(7);
   const positions = [];
   const colors = [];
-  const top = new THREE.Color('#52d9ee');
-  const bottom = new THREE.Color('#2b7cf5');
+  const top = new THREE.Color('#b9cbd8');
+  const bottom = new THREE.Color('#7e9cb8');
   const color = new THREE.Color();
   for (let lat = -90 + ATOM_SPACING / 2; lat < 90; lat += ATOM_SPACING) {
     const x = crossings(land, lat);
@@ -62,15 +62,15 @@ function landAtoms(land, pixelScale) {
       const lon = -180 + (360 * (i + 0.5)) / n;
       while (k < x.length && x[k] < lon) k++;
       if (k % 2 === 0) continue; // an even number of coastlines to the west: sea
-      positions.push(...toVector(lat, lon, 1.002 + 0.008 * random()));
-      color.lerpColors(bottom, top, (Math.sin(lat * DEG) + 1) / 2).multiplyScalar(0.78 + 0.34 * random());
+      positions.push(...toVector(lat, lon, 1.002 + 0.003 * random()));
+      color.lerpColors(bottom, top, (Math.sin(lat * DEG) + 1) / 2).multiplyScalar(0.72 + 0.36 * random());
       colors.push(color.r, color.g, color.b);
     }
   }
   return points(positions, colors, new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { sun: { value: SUN }, size: { value: 1.02 * ATOM_SPACING * DEG }, pixelScale },
+    uniforms: { sun: { value: SUN }, size: { value: 0.8 * ATOM_SPACING * DEG }, pixelScale },
     vertexShader: `
       attribute vec3 tint;
       uniform vec3 sun;
@@ -95,7 +95,7 @@ function landAtoms(land, pixelScale) {
         vec3 n = vec3(c, sqrt(1.0 - r2));
         float diffuse = max(dot(n, sun), 0.0);
         float shine = pow(max(dot(n, normalize(sun + vec3(0.0, 0.0, 1.0))), 0.0), 30.0);
-        vec3 color = vTint * (0.16 + 0.95 * diffuse) * mix(0.17, 1.0, vDay) + 0.4 * shine * vDay;
+        vec3 color = vTint * (0.2 + 0.8 * diffuse) * mix(0.09, 0.95, vDay) + 0.12 * shine * vDay;
         gl_FragColor = vec4(color, 1.0 - smoothstep(0.75, 1.0, r2));
         #include <colorspace_fragment>
       }`,
@@ -119,9 +119,9 @@ function ocean() {
       void main() {
         vec3 n = normalize(vNormal), v = normalize(vView);
         float day = smoothstep(-0.35, 0.85, dot(n, sun));
-        vec3 color = mix(vec3(0.002, 0.005, 0.018), vec3(0.010, 0.052, 0.190), day);
-        color += vec3(0.10, 0.24, 0.40) * pow(max(dot(n, normalize(sun + v)), 0.0), 26.0) * 0.55;
-        color += vec3(0.05, 0.24, 0.48) * pow(1.0 - max(dot(n, v), 0.0), 3.5) * (0.15 + day);
+        vec3 color = mix(vec3(0.0025, 0.0042, 0.009), vec3(0.010, 0.022, 0.046), day);
+        color += vec3(0.16, 0.22, 0.30) * pow(max(dot(n, normalize(sun + v)), 0.0), 14.0) * 0.16;
+        color += vec3(0.12, 0.22, 0.34) * pow(1.0 - max(dot(n, v), 0.0), 4.5) * (0.05 + day);
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -149,8 +149,8 @@ function atmosphere() {
         float r = length(vAt);
         float side = 0.5 + 0.5 * dot(vAt / r, normalize(sun.xy));
         float d = max(r - edge, 0.0);
-        float glow = (0.75 * exp(-26.0 * d) + 0.28 * exp(-6.0 * d)) * mix(0.07, 1.0, side * side);
-        gl_FragColor = vec4(vec3(0.16, 0.50, 0.95) * glow * (1.0 - smoothstep(1.5, 2.0, r)), 1.0);
+        float glow = (0.34 * exp(-38.0 * d) + 0.07 * exp(-6.0 * d)) * mix(0.02, 1.0, side * side * side);
+        gl_FragColor = vec4(vec3(0.42, 0.62, 0.85) * glow * (1.0 - smoothstep(1.5, 2.0, r)), 1.0);
         #include <colorspace_fragment>
       }`,
   }));
@@ -160,12 +160,12 @@ function stars() {
   const random = randomNumbers(42);
   const positions = [];
   const colors = [];
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 700; i++) {
     const z = 2 * random() - 1;
     const angle = 2 * Math.PI * random();
     const r = 12 * Math.sqrt(1 - z * z);
     positions.push(r * Math.cos(angle), 12 * z, r * Math.sin(angle));
-    const light = 0.12 + 0.88 * random() ** 5;
+    const light = 0.08 + 0.5 * random() ** 5;
     const warm = random();
     colors.push(light * (0.75 + 0.25 * warm), light * 0.88, light * (1 - 0.2 * warm));
   }
@@ -220,38 +220,33 @@ function link(from, to, width, time, offset) {
       void main() {
         float behind = fract(time * speed + offset - vAlong);
         float pulse = exp(-11.0 * behind);
-        vec3 color = mix(vec3(0.12, 0.42, 0.75), vec3(1.0, 0.92, 0.8), pulse);
-        gl_FragColor = vec4(color * (0.42 + 1.2 * pulse), 1.0);
+        vec3 color = mix(vec3(0.42, 0.50, 0.58), vec3(1.0, 0.72, 0.52), pulse);
+        gl_FragColor = vec4(color * (0.2 + 0.75 * pulse), 1.0);
         #include <colorspace_fragment>
       }`,
   }));
 }
 
-/** Soft light on the ground below the molecules of one place. */
-function groundLight(up, radius) {
-  const light = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.ShaderMaterial({
+/** Soft shadows of the molecules on the ground. */
+function softShadows(count) {
+  const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 32), new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { radius: { value: radius }, strength: { value: 0.2 } },
     vertexShader: `
       varying vec2 vAt;
       void main() {
         vAt = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
-      uniform float radius, strength;
       varying vec2 vAt;
       void main() {
-        float d = 1.0 - length(vAt) / radius;
-        gl_FragColor = vec4(vec3(1.0, 0.34, 0.12) * strength * d * d, 1.0);
-        #include <colorspace_fragment>
+        float d = 1.0 - smoothstep(0.1, 1.0, length(vAt));
+        gl_FragColor = vec4(0.002, 0.005, 0.012, 0.82 * d);
       }`,
-  }));
-  light.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
-  light.position.copy(up).multiplyScalar(1.022);
-  return light;
+  }), count);
+  mesh.frustumCulled = false;
+  return mesh;
 }
 
 /**
@@ -277,10 +272,10 @@ export function createGlobe(container, {
   const time = { value: 0 };
   const pixelScale = { value: 1 };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#040a1a'); // the color of the page
+  scene.background = new THREE.Color('#070b13'); // the color of the page
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 30);
   camera.position.copy(toVector(view.lat, view.lon, 5));
-  const sunlight = new THREE.DirectionalLight('#fff6ea', 2.9);
+  const sunlight = new THREE.DirectionalLight('#fff1e0', 3.1);
   sunlight.position.copy(SUN);
   camera.add(sunlight);
   const air = atmosphere();
@@ -290,7 +285,7 @@ export function createGlobe(container, {
   sky.renderOrder = -3;
   air.renderOrder = -2;
   atoms.renderOrder = -1;
-  scene.add(camera, new THREE.AmbientLight('#a9c4ff', 1.15), sky, air, ocean(), atoms);
+  scene.add(camera, new THREE.AmbientLight('#b4c4da', 0.95), sky, air, ocean(), atoms);
 
   // Molecules. A place with many works gets a cluster, packed like the seeds of a sunflower.
   const most = Math.max(1, ...regions.map((r) => r.works));
@@ -304,8 +299,7 @@ export function createGlobe(container, {
     const north = up.clone().cross(east);
     const here = works.filter((work) => work.countries.includes(region.code));
     const radius = shrink * (CLUSTER_SPACING * Math.sqrt(here.length) + MOLECULE);
-    const item = { region, up, radius, light: groundLight(up, radius + 0.06), label: null, size: 1 };
-    scene.add(item.light);
+    const item = { region, up, radius, label: null, partners: new Set() };
     here.forEach((work, i) => {
       const r = here.length === 1 ? 0 : shrink * CLUSTER_SPACING * Math.sqrt(i + 0.5);
       const angle = i * 2.39996;
@@ -321,15 +315,17 @@ export function createGlobe(container, {
   }
   const sphere = new THREE.SphereGeometry(1, 28, 20);
   const spheres = (color, count) => {
-    const mesh = new THREE.InstancedMesh(sphere, new THREE.MeshPhongMaterial({
-      color, specular: '#8a7a70', shininess: 60, emissive: color, emissiveIntensity: 0.12,
+    const mesh = new THREE.InstancedMesh(sphere, new THREE.MeshPhysicalMaterial({
+      color, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenRoughness: 0.6,
     }), count);
     mesh.frustumCulled = false;
     scene.add(mesh);
     return mesh;
   };
-  const oxygen = spheres('#ff6a3a', molecules.length);
-  const hydrogen = spheres('#f4f8ff', 2 * molecules.length);
+  const oxygen = spheres('#e2693f', molecules.length);
+  const hydrogen = spheres('#ece8e1', 2 * molecules.length);
+  const shadows = softShadows(molecules.length);
+  scene.add(shadows);
 
   // Lines between the places of each work. More shared works make a thicker line.
   const shared = new Map();
@@ -341,7 +337,9 @@ export function createGlobe(container, {
   const byCode = new Map(places.map((item) => [item.region.code, item]));
   for (const [pair, count] of shared) {
     const [a, b] = pair.split(' ').map((code) => byCode.get(code).up);
-    scene.add(link(a, b, 0.0024 * Math.sqrt(count), time, random()));
+    byCode.get(pair.split(' ')[0]).partners.add(pair.split(' ')[1]);
+    byCode.get(pair.split(' ')[1]).partners.add(pair.split(' ')[0]);
+    scene.add(link(a, b, 0.0011 * Math.sqrt(count), time, random()));
   }
 
   const controls = new OrbitControls(camera, canvas);
@@ -364,14 +362,22 @@ export function createGlobe(container, {
   const matrix = new THREE.Matrix4();
   const turn = new THREE.Quaternion();
   const offset = new THREE.Vector3();
+  const sun = new THREE.Vector3();
+  const front = new THREE.Vector3(0, 0, 1);
+  const flatScale = new THREE.Vector3();
   function moveMolecules() {
     const t = time.value;
+    sun.copy(SUN).applyQuaternion(camera.quaternion);
     molecules.forEach((m, i) => {
       const grow = shrink * m.size;
       const height = 1.026 + 1.25 * MOLECULE * shrink + 0.007 * Math.sin(1.7 * t + m.phase);
       m.at.copy(m.up).multiplyScalar(height);
       m.at.x += 0.004 * Math.sin(2.3 * t + 3 * m.phase);
       m.at.z += 0.004 * Math.sin(1.9 * t + 5 * m.phase);
+      // The shadow falls on the side away from the sun.
+      offset.copy(m.up).addScaledVector(sun, -0.022).normalize();
+      turn.setFromUnitVectors(front, offset);
+      shadows.setMatrixAt(i, matrix.compose(offset.multiplyScalar(1.011), turn, flatScale.setScalar(2.1 * MOLECULE * grow)));
       turn.setFromAxisAngle(m.spin, m.phase + 0.55 * t);
       const o = MOLECULE * grow;
       const h = 0.62 * o;
@@ -383,6 +389,7 @@ export function createGlobe(container, {
     });
     oxygen.instanceMatrix.needsUpdate = true;
     hydrogen.instanceMatrix.needsUpdate = true;
+    shadows.instanceMatrix.needsUpdate = true;
   }
 
   const point = new THREE.Vector3();
@@ -475,6 +482,10 @@ export function createGlobe(container, {
   relabel();
   document.fonts?.ready.then(relabel);
 
+  /** Without a selection only places with several works have a label, and the one at the pointer. */
+  const wanted = (item) => item === selected || item === hovered?.item
+    || (selected ? selected.partners.has(item.region.code) : item.region.works > 1);
+
   /** Put the labels below their places. If two overlap, the place with fewer works has none. */
   function moveLabels() {
     const used = [];
@@ -487,6 +498,7 @@ export function createGlobe(container, {
         item.box = { x, y: at.y + at.r + 4, w: item.width, h: item.height };
         item.label.style.transform = `translate(${x.toFixed(1)}px, ${item.box.y.toFixed(1)}px)`;
       }
+      if (!wanted(item)) item.box = null;
       if (item.box && used.some((b) => item.box.x < b.x + b.w + 3 && b.x < item.box.x + item.box.w + 3
         && item.box.y < b.y + b.h + 2 && b.y < item.box.y + item.box.h + 2)) item.box = null;
       if (item.label) {
@@ -543,19 +555,13 @@ export function createGlobe(container, {
     if (!dirty) return;
     dirty = false;
 
-    for (const item of places) {
-      const target = item === selected || item === hovered?.item ? 0.5 : 0.2;
-      const { strength } = item.light.material.uniforms;
-      strength.value = animate() ? approach(strength.value, target, delta) : target;
-      if (strength.value !== target) dirty = true;
-    }
     for (const molecule of molecules) {
       const target = molecule === hovered?.molecule ? 1.4 : 1;
       molecule.size = animate() ? approach(molecule.size, target, delta) : target;
       if (molecule.size !== target) dirty = true;
     }
-    moveMolecules();
     camera.updateMatrixWorld();
+    moveMolecules();
     air.quaternion.copy(camera.quaternion);
     // Radius of the outline of the globe in the plane through its center.
     air.material.uniforms.edge.value = 1 / Math.sqrt(1 - 1 / camera.position.lengthSq());

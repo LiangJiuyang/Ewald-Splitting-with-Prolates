@@ -205,9 +205,8 @@ At an accuracy of 10⁻³ we recommend `kspace_modify order 5`. In the water exa
 ### Limitations
 
 - **Pair styles.** ESP works with `coul/esp` and `lj/cut/coul/esp`. There are no ESP versions of the CHARMM, TIP4P or long-range dispersion styles.
-- **Triclinic cells.** Do not use `kspace_style esp` with triclinic cells in this version. The solver accepts them with `diff ik`, but the forces are inaccurate. Orthogonal cells are not affected.
-- **Boundaries.** The cell must be periodic in all three dimensions. Do not use `kspace_modify slab` with ESP in this version. The solver accepts it, but the forces are inaccurate.
-- **Pressure and stress.** Use the default `diff ad` when you need the pressure, for example in constant-pressure simulations. With `diff ik` the pressure is inaccurate. The k-space part of per-atom stress (`compute stress/atom`) is inaccurate in both modes.
+- **Triclinic cells.** Add `kspace_modify diff ik`. The default `diff ad` does not support triclinic cells and stops with an error.
+- **Boundaries.** The cell must be periodic in all three dimensions. For slab systems, use `kspace_modify slab`.
 - **Hardware.** ESP runs on CPUs with MPI. There are no versions for the GPU, KOKKOS, INTEL and OPENMP packages.
 
 ## How ESP works

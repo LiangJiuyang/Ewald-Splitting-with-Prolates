@@ -1224,7 +1224,7 @@ void ESP::compute_gf_ik()
               for (nz = -nbz; nz <= nbz; nz++) {
                 qz = unitkz*(mper+nz_pppm*nz);
 
-                double ph_2_kz_c = order * (zprd/nz_pppm) / 2.0 * fabs(qz) / spreading_select_c;
+                double ph_2_kz_c = order * (zprd_slab/nz_pppm) / 2.0 * fabs(qz) / spreading_select_c;
                 wz = 0.00;
                 if(ph_2_kz_c <= 1.00){
                   ph_2_kz_c = 2.0 * ph_2_kz_c - 1.0;
@@ -1445,7 +1445,7 @@ void ESP::compute_gf_ad()
 
   const double scale_x = (order * MY_PI) / ((double)nx_pppm * spreading_select_c);
   const double scale_y = (order * MY_PI) / ((double)ny_pppm * spreading_select_c);
-  const double scale_z = (order * MY_PI) / ((double)nz_pppm * spreading_select_c * slab_volfactor);
+  const double scale_z = (order * MY_PI) / ((double)nz_pppm * spreading_select_c);
 
   for (int i = 0; i < 6; i++) sf_coeff[i] = 0.0;
 
@@ -2402,7 +2402,7 @@ void ESP::fieldforce_ad()
 
   double hx_inv = nx_pppm/xprd;
   double hy_inv = ny_pppm/yprd;
-  double hz_inv = nz_pppm/zprd;
+  double hz_inv = nz_pppm/(zprd*slab_volfactor);
 
   // loop over my charges, interpolate electric field from nearby grid points
   // (nx,ny,nz) = global coords of grid pt to "lower left" of charge

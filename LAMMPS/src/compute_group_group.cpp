@@ -377,6 +377,9 @@ void ComputeGroupGroup::kspace_correction()
   MPI_Allreduce(&qsum_B, &tmp, 1, MPI_DOUBLE, MPI_SUM, world);
   qsum_B = tmp;
 
+  // ESP does not use the Gaussian splitting defined by g_ewald
+
+  const int espflag = force->kspace->espflag;
   double g_ewald = force->kspace->g_ewald;
 
   double scale = 1.0;
@@ -384,7 +387,8 @@ void ComputeGroupGroup::kspace_correction()
 
   // self-energy correction
 
-  e_self = qscale * g_ewald * qsqsum_group / MY_PIS;
+  if (espflag) e_self = qscale * force->kspace->esp_self * qsqsum_group;
+  else e_self = qscale * g_ewald * qsqsum_group / MY_PIS;
   e_correction = 2.0 * qsum_A * qsum_B;
 
   // subtract extra AA terms
@@ -407,5 +411,6 @@ void ComputeGroupGroup::kspace_correction()
   // k=0 energy correction term (still need to divide by volume above)
 
   e_correction -= qsum_A * qsum_B;
-  e_correction *= qscale * MY_PI2 / (g_ewald * g_ewald);
+  if (espflag) e_correction *= qscale * force->kspace->esp_background;
+  else e_correction *= qscale * MY_PI2 / (g_ewald * g_ewald);
 }

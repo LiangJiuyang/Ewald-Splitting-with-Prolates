@@ -78,7 +78,12 @@ contributions are included, then this energy correction term will be
 added to the total group-group energy.  This correction term does not
 affect the force calculation and will be zero if one or both of the
 groups are charge neutral.  This energy correction term is the same as
-that included in the regular Ewald and PPPM routines.
+that included in the regular Ewald and PPPM routines.  For the *esp*
+style, the equivalent term for its own splitting function is used.
+
+If both groups have a net charge and *boundary* is set to *no*, the
+energy depends on how the solver splits the Coulomb interaction, so it
+should not be compared between KSpace styles or settings.
 
 .. note::
 
@@ -155,7 +160,8 @@ so the computed pairwise forces and energies are based on the whole
 system and not valid if particles have been moved since.
 
 Not all :doc:`Kspace styles <kspace_style>` support the calculation of
-group/group interactions. The regular *ewald* and *pppm* styles do.
+group/group interactions. The regular *ewald* and *pppm* styles do.  The
+*esp* style does with :doc:`kspace_modify diff ik <kspace_modify>`.
 
 Related commands
 """"""""""""""""

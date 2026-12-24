@@ -121,6 +121,9 @@ class KSpace : protected Pointers {
       num_of_Fourier_poly;    // order of polynomial approximations
   double select_c;            // the c value for ESP
   double Lambda_0;            // the Lambda_0 value for ESP
+  double esp_self;            // self energy per q^2, counterpart of g_ewald/sqrt(pi)
+  double esp_background;      // neutralizing background energy per q^2/volume,
+                              // counterpart of pi/(2*g_ewald^2)
 
   double spreading_accuracy;    // using the pswf as the spreading function
   double spreading_select_c;    // select the c value for the spreading step

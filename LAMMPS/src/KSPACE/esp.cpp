@@ -2773,6 +2773,19 @@ void ESP::build_table(double algorithm_accuracy, double spreading_accuracy)
   for (int i = 0; i < num_of_energy_poly; i++) energy_poly_coeff[i] = poly_coeff[i];
   if (me == 0) utils::logmesg(lmp," energy poly size: {}\n",num_of_energy_poly);
 
+  // self energy and neutralizing background coefficients for compute group/group
+  // real-space potential is S(r) = P(x)/r with P = energy poly and x = 2r/cutoff - 1
+  // esp_self = 1/2 of the long-range potential (1-P(x))/r at r = 0 = -P'(-1)/cutoff
+  // esp_background = 1/2 of the integral of S(r) over the cutoff sphere
+
+  esp_self = esp_background = 0.0;
+  for (int i = 0; i < num_of_energy_poly; i++) {
+    esp_self += (i%2 == 1 ? -1.0 : 1.0) * i * energy_poly_coeff[i];
+    esp_background += energy_poly_coeff[i] / (i%2 == 1 ? i+2 : i+1);
+  }
+  esp_self /= cutoff;
+  esp_background *= MY_PI*cutoff*cutoff;
+
   // Fourier space kernel
   poly_coeff.clear();
   fourier_poly(accuracy_relative, 0.1*accuracy_relative, select_c, Lambda_0, poly_coeff);

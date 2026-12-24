@@ -87,6 +87,7 @@ KSpace::KSpace(LAMMPS *lmp) :
 
   qqrd2e = force->qqrd2e;
   g_ewald = g_ewald_6 = 0.0;
+  esp_self = esp_background = 0.0;
   scale = 1.0;
 
   neighrequest_flag = 1;

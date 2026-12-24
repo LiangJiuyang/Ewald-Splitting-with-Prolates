@@ -1317,12 +1317,6 @@ void ESP::compute_gf_ik_triclinic()
 
   int k,l,m,n,nx,ny,nz,kper,lper,mper;
 
-  const double * const prd = domain->prd;
-  const double xprd = prd[0];
-  const double yprd = prd[1];
-  const double zprd = prd[2];
-  const double zprd_slab = zprd * slab_volfactor;
-
   double tmp[3];
   tmp[0] = static_cast<int> (select_c / (MY_2PI * cutoff * nx_pppm)) * pow(-log(EPS_HOC),0.25);
   tmp[1] = static_cast<int> (select_c / (MY_2PI * cutoff * ny_pppm)) * pow(-log(EPS_HOC),0.25);
@@ -1355,14 +1349,16 @@ void ESP::compute_gf_ik_triclinic()
 
         if (sqk != 0.0) {
           numerator = 1.0 / sqk;
-          denominator = gf_denom_psw(unitk_lamda[0], unitk_lamda[1], unitk_lamda[2],
-                                     xprd / nx_pppm, yprd / ny_pppm, zprd_slab / nz_pppm);
+          // window is a product of 1d functions of the lamda coords
+          // thus its transform depends on 2*pi*(kper,lper,mper), not on the Cartesian k
+          denominator = gf_denom_psw(MY_2PI*kper, MY_2PI*lper, MY_2PI*mper,
+                                     1.0/nx_pppm, 1.0/ny_pppm, 1.0/nz_pppm);
           sum1 = 0.0;
 
           for (nx = -nbx; nx <= nbx; nx++) {
             //qx = unitk_lamda[0] + 2.0 * MY_PI * nx_pppm * nx;
 
-            double ph_2_kx_c = order * MY_PI * fabs(kper/nx_pppm + nx) / spreading_select_c;
+            double ph_2_kx_c = order * MY_PI * fabs(static_cast<double>(kper)/nx_pppm + nx) / spreading_select_c;
             wx = 0.00;
             if (ph_2_kx_c <= 1.00) {
               ph_2_kx_c = 2.0 * ph_2_kx_c - 1.0;
@@ -1379,7 +1375,7 @@ void ESP::compute_gf_ik_triclinic()
             for (ny = -nby; ny <= nby; ny++) {
               //qy = unitk_lamda[1] + 2.0 * MY_PI * ny_pppm * ny;
 
-              double ph_2_ky_c = order * MY_PI * fabs(lper/ny_pppm + ny) / spreading_select_c;
+              double ph_2_ky_c = order * MY_PI * fabs(static_cast<double>(lper)/ny_pppm + ny) / spreading_select_c;
               wy = 0.00;
               if (ph_2_ky_c <= 1.00) {
                 ph_2_ky_c = 2.0 * ph_2_ky_c - 1.0;
@@ -1396,7 +1392,7 @@ void ESP::compute_gf_ik_triclinic()
               for (nz = -nbz; nz <= nbz; nz++) {
                 //qz = unitk_lamda[2] + 2.0 * MY_PI * nz_pppm * nz;
 
-                double ph_2_kz_c = order * MY_PI * fabs(mper/nz_pppm + nz) / spreading_select_c;
+                double ph_2_kz_c = order * MY_PI * fabs(static_cast<double>(mper)/nz_pppm + nz) / spreading_select_c;
                 wz = 0.00;
                 if (ph_2_kz_c <= 1.00) {
                   ph_2_kz_c = 2.0 * ph_2_kz_c - 1.0;

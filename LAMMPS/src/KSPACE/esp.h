@@ -71,8 +71,8 @@ class ESP : public KSpace {
   FFT_SCALAR ***u_brick;
   FFT_SCALAR ***v0_brick, ***v1_brick, ***v2_brick;
   FFT_SCALAR ***v3_brick, ***v4_brick, ***v5_brick;
-  double *greensfn, *greensfn2;
-  double **vg, **vg2;
+  double *greensfn;
+  double **vg;
   double *fkx, *fky, *fkz;
   FFT_SCALAR *density_fft;
   FFT_SCALAR *work1, *work2;
@@ -180,6 +180,21 @@ class ESP : public KSpace {
       dp = dp * x + p;
       p = p * x + coeff[i];
     }
+  }
+
+  double virial_kterm(const double sqk) const
+  {
+    // d(ln G)/d(k^2) * 2 for G(k) = split(k)/k^2, prefactor of k_a*k_b in the virial
+    // Green's function is zero outside the k cutoff, so the split term does not matter there
+    double vterm = -2.0 / sqk;
+    const double krc = sqrt(sqk) * cutoff / select_c;
+    if (krc <= 1.0) {
+      double poly, dpoly_dx;
+      poly_and_deriv_horner(2.0 * krc - 1.0, fourier_split_poly_coeff, num_of_Fourier_poly, poly,
+                            dpoly_dx);
+      if (poly != 0.0) vterm += 2.0 * krc * dpoly_dx / (poly * sqk);
+    }
+    return vterm;
   }
 
   double spreading_weight2_from_t(const double t) const

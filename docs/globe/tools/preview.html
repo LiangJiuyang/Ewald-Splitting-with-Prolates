@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source of docs/images/citation-globe.png. See "Preview image" in ../README.md. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Preview image of the citation globe</title>
+  <style>
+    html, body { margin: 0; background: transparent; }
+    main {
+      box-sizing: border-box; width: 1000px; height: 430px; padding: 24px 24px 0; border-radius: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-content: start;
+      background: radial-gradient(closest-side, #0f2a5c, #09152f);
+      color: #fff; text-align: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .globe { width: 306px; height: 306px; }
+    p { grid-column: 1 / 4; margin: 10px 0 0; font-size: 22px; font-weight: 500; }
+    p small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; color: #a9bbd6; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <main>
+    <div class="globe"></div>
+    <div class="globe"></div>
+    <div class="globe"></div>
+    <p>ESP around the world<small></small></p>
+  </main>
+  <script type="module">
+    import { createGlobe } from '../globe.js';
+    const load = async (file) => (await fetch(file)).json();
+    const [data, land] = [await load('../data/citations.json'), await load('../data/land.json')];
+    const views = [{ lat: 8, lon: -82 }, { lat: 40, lon: 14 }, { lat: 8, lon: 106 }];
+    document.querySelectorAll('.globe').forEach((container, i) => {
+      createGlobe(container, { land, regions: data.regions, rotating: false, view: views[i] });
+    });
+    document.querySelector('small').textContent =
+      `Author affiliations of ${data.citing_works} works that cite the ESP paper, `
+      + `${data.self_citations} of them self-citations. OpenAlex, ${data.date}`;
+  </script>
+</body>
+</html>

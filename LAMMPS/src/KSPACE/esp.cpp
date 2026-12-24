@@ -665,16 +665,8 @@ void ESP::compute(int eflag, int vflag)
     MPI_Allreduce(&energy,&energy_all,1,MPI_DOUBLE,MPI_SUM,world);
     energy = energy_all;
 
-    double self_coeff = 0.00;
-
-    for(int i=1;i<num_of_energy_poly;i++)
-    {
-      self_coeff += 2 * (i+0.00) * energy_poly_coeff[i] * (i%2==1?1.0:-1.0);
-    }
-
     energy *= 0.5*volume;
-    //energy -= (-energy_poly_coeff[1]/cutoff) * qsqsum / 2.0;
-    energy -= (-self_coeff/cutoff) * qsqsum / 2.0;
+    energy -= esp_self*qsqsum + esp_background*qsum*qsum/volume;
     energy *= qscale;
   }
 
@@ -684,10 +676,15 @@ void ESP::compute(int eflag, int vflag)
     double virial_all[6];
     MPI_Allreduce(virial,virial_all,6,MPI_DOUBLE,MPI_SUM,world);
     for (i = 0; i < 6; i++) virial[i] = 0.5*qscale*volume*virial_all[i];
+
+    // background energy scales as 1/volume, so it also contributes to the pressure
+    // Ewald and PPPM leave this out, thus their pressure depends on g_ewald if qsum != 0
+
+    for (i = 0; i < 3; i++) virial[i] -= qscale*esp_background*qsum*qsum/volume;
   }
 
   // per-atom energy/virial
-  // energy includes self-energy correction
+  // energy includes self-energy and neutralizing background corrections
   // ntotal accounts for TIP4P tallying eatom/vatom for ghost atoms
 
   if (evflag_atom) {
@@ -697,15 +694,9 @@ void ESP::compute(int eflag, int vflag)
     if (tip4pflag) ntotal += atom->nghost;
 
     if (eflag_atom) {
-      double self_coeff = 0.00;
-      for(int i=1;i<num_of_energy_poly;i++)
-      {
-        self_coeff += 2 * (i+0.00) * energy_poly_coeff[i] * (i%2==1?1.0:-1.0);
-      }
       for (i = 0; i < nlocal; i++) {
         eatom[i] *= 0.5;
-        //eatom[i] -= (-energy_poly_coeff[1]/cutoff) * q[i] * q[i] / 2.0;
-        eatom[i] -= (-self_coeff/cutoff) * q[i] * q[i] / 2.0;
+        eatom[i] -= esp_self*q[i]*q[i] + esp_background*q[i]*qsum/volume;
         eatom[i] *= qscale;
       }
       for (i = nlocal; i < ntotal; i++) eatom[i] *= 0.5*qscale;
@@ -714,6 +705,8 @@ void ESP::compute(int eflag, int vflag)
     if (vflag_atom) {
       for (i = 0; i < ntotal; i++)
         for (j = 0; j < 6; j++) vatom[i][j] *= 0.5*qscale;
+      for (i = 0; i < nlocal; i++)
+        for (j = 0; j < 3; j++) vatom[i][j] -= qscale*esp_background*q[i]*qsum/volume;
     }
   }
 
@@ -2773,7 +2766,7 @@ void ESP::build_table(double algorithm_accuracy, double spreading_accuracy)
   for (int i = 0; i < num_of_energy_poly; i++) energy_poly_coeff[i] = poly_coeff[i];
   if (me == 0) utils::logmesg(lmp," energy poly size: {}\n",num_of_energy_poly);
 
-  // self energy and neutralizing background coefficients for compute group/group
+  // self energy and neutralizing background coefficients
   // real-space potential is S(r) = P(x)/r with P = energy poly and x = 2r/cutoff - 1
   // esp_self = 1/2 of the long-range potential (1-P(x))/r at r = 0 = -P'(-1)/cutoff
   // esp_background = 1/2 of the integral of S(r) over the cutoff sphere

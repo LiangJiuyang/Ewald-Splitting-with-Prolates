@@ -55,7 +55,7 @@ static constexpr FFT_SCALAR ZEROF = 0.0;
 ESP::ESP(LAMMPS *lmp) : KSpace(lmp),
   factors(nullptr), density_brick(nullptr), vdx_brick(nullptr), vdy_brick(nullptr), vdz_brick(nullptr),
   u_brick(nullptr), v0_brick(nullptr), v1_brick(nullptr), v2_brick(nullptr), v3_brick(nullptr),
-  v4_brick(nullptr), v5_brick(nullptr), greensfn(nullptr), greensfn2(nullptr), vg(nullptr), vg2(nullptr), fkx(nullptr), fky(nullptr),
+  v4_brick(nullptr), v5_brick(nullptr), greensfn(nullptr), vg(nullptr), fkx(nullptr), fky(nullptr),
   fkz(nullptr), density_fft(nullptr), work1(nullptr), work2(nullptr), rho1d(nullptr),
   rho_coeff(nullptr), drho1d(nullptr), drho_coeff(nullptr),
   sf_precoeff1(nullptr), sf_precoeff2(nullptr), sf_precoeff3(nullptr),
@@ -90,11 +90,9 @@ ESP::ESP(LAMMPS *lmp) : KSpace(lmp),
   u_brick = nullptr;
   v0_brick = v1_brick = v2_brick = v3_brick = v4_brick = v5_brick = nullptr;
   greensfn = nullptr;
-  greensfn2 = nullptr;
 
   work1 = work2 = nullptr;
   vg = nullptr;
-  vg2 = nullptr;
   fkx = fky = fkz = nullptr;
 
   sf_precoeff1 = sf_precoeff2 = sf_precoeff3 =
@@ -423,26 +421,14 @@ void ESP::setup()
           vg[n][3] = 0.0;
           vg[n][4] = 0.0;
           vg[n][5] = 0.0;
-          vg2[n][0] = 0.0;
-          vg2[n][1] = 0.0;
-          vg2[n][2] = 0.0;
-          vg2[n][3] = 0.0;
-          vg2[n][4] = 0.0;
-          vg2[n][5] = 0.0;
         } else {
-          vterm = -2.0 / sqk;
+          vterm = virial_kterm(sqk);
           vg[n][0] = 1.0 + vterm*fkx[i]*fkx[i];
           vg[n][1] = 1.0 + vterm*fky[j]*fky[j];
           vg[n][2] = 1.0 + vterm*fkz[k]*fkz[k];
           vg[n][3] = vterm*fkx[i]*fky[j];
           vg[n][4] = vterm*fkx[i]*fkz[k];
           vg[n][5] = vterm*fky[j]*fkz[k];
-          vg2[n][0] = fkx[i]*fkx[i];
-          vg2[n][1] = fky[j]*fky[j];
-          vg2[n][2] = fkz[k]*fkz[k];
-          vg2[n][3] = fkx[i]*fky[j];
-          vg2[n][4] = fkx[i]*fkz[k];
-          vg2[n][5] = fky[j]*fkz[k];
         }
         n++;
       }
@@ -520,26 +506,14 @@ void ESP::setup_triclinic()
       vg[n][3] = 0.0;
       vg[n][4] = 0.0;
       vg[n][5] = 0.0;
-      vg2[n][0] = 0.0;
-      vg2[n][1] = 0.0;
-      vg2[n][2] = 0.0;
-      vg2[n][3] = 0.0;
-      vg2[n][4] = 0.0;
-      vg2[n][5] = 0.0;
     } else {
-      vterm = -2.0 / sqk;
+      vterm = virial_kterm(sqk);
       vg[n][0] = 1.0 + vterm*fkx[n]*fkx[n];
       vg[n][1] = 1.0 + vterm*fky[n]*fky[n];
       vg[n][2] = 1.0 + vterm*fkz[n]*fkz[n];
       vg[n][3] = vterm*fkx[n]*fky[n];
       vg[n][4] = vterm*fkx[n]*fkz[n];
       vg[n][5] = vterm*fky[n]*fkz[n];
-      vg2[n][0] = fkx[n]*fkx[n];
-      vg2[n][1] = fky[n]*fky[n];
-      vg2[n][2] = fkz[n]*fkz[n];
-      vg2[n][3] = fkx[n]*fky[n];
-      vg2[n][4] = fkx[n]*fkz[n];
-      vg2[n][5] = fky[n]*fkz[n];
     }
   }
 
@@ -804,11 +778,9 @@ void ESP::allocate()
 
   memory->create(density_fft,nfft_both,"esp:density_fft");
   memory->create(greensfn,nfft_both,"esp:greensfn");
-  memory->create(greensfn2,nfft_both,"esp:greensfn2");
   memory->create(work1,2*nfft_both,"esp:work1");
   memory->create(work2,2*nfft_both,"esp:work2");
   memory->create(vg,nfft_both,6,"esp:vg");
-  memory->create(vg2,nfft_both,6,"esp:vg2");
 
   if (triclinic == 0) {
     memory->create1d_offset(fkx,nxlo_fft,nxhi_fft,"esp:fkx");
@@ -897,11 +869,9 @@ void ESP::deallocate()
 
   memory->destroy(density_fft);
   memory->destroy(greensfn);
-  memory->destroy(greensfn2);
   memory->destroy(work1);
   memory->destroy(work2);
   memory->destroy(vg);
-  memory->destroy(vg2);
 
   if (triclinic == 0) {
     memory->destroy1d_offset(fkx,nxlo_fft);
@@ -1254,7 +1224,7 @@ void ESP::compute_gf_ik()
               for (nz = -nbz; nz <= nbz; nz++) {
                 qz = unitkz*(mper+nz_pppm*nz);
 
-                double ph_2_kz_c = order * (zprd/nz_pppm) / 2.0 * fabs(qz) / spreading_select_c;
+                double ph_2_kz_c = order * (zprd_slab/nz_pppm) / 2.0 * fabs(qz) / spreading_select_c;
                 wz = 0.00;
                 if(ph_2_kz_c <= 1.00){
                   ph_2_kz_c = 2.0 * ph_2_kz_c - 1.0;
@@ -1317,12 +1287,6 @@ void ESP::compute_gf_ik_triclinic()
 
   int k,l,m,n,nx,ny,nz,kper,lper,mper;
 
-  const double * const prd = domain->prd;
-  const double xprd = prd[0];
-  const double yprd = prd[1];
-  const double zprd = prd[2];
-  const double zprd_slab = zprd * slab_volfactor;
-
   double tmp[3];
   tmp[0] = static_cast<int> (select_c / (MY_2PI * cutoff * nx_pppm)) * pow(-log(EPS_HOC),0.25);
   tmp[1] = static_cast<int> (select_c / (MY_2PI * cutoff * ny_pppm)) * pow(-log(EPS_HOC),0.25);
@@ -1355,14 +1319,16 @@ void ESP::compute_gf_ik_triclinic()
 
         if (sqk != 0.0) {
           numerator = 1.0 / sqk;
-          denominator = gf_denom_psw(unitk_lamda[0], unitk_lamda[1], unitk_lamda[2],
-                                     xprd / nx_pppm, yprd / ny_pppm, zprd_slab / nz_pppm);
+          // window is a product of 1d functions of the lamda coords
+          // thus its transform depends on 2*pi*(kper,lper,mper), not on the Cartesian k
+          denominator = gf_denom_psw(MY_2PI*kper, MY_2PI*lper, MY_2PI*mper,
+                                     1.0/nx_pppm, 1.0/ny_pppm, 1.0/nz_pppm);
           sum1 = 0.0;
 
           for (nx = -nbx; nx <= nbx; nx++) {
             //qx = unitk_lamda[0] + 2.0 * MY_PI * nx_pppm * nx;
 
-            double ph_2_kx_c = order * MY_PI * fabs(kper/nx_pppm + nx) / spreading_select_c;
+            double ph_2_kx_c = order * MY_PI * fabs(static_cast<double>(kper)/nx_pppm + nx) / spreading_select_c;
             wx = 0.00;
             if (ph_2_kx_c <= 1.00) {
               ph_2_kx_c = 2.0 * ph_2_kx_c - 1.0;
@@ -1379,7 +1345,7 @@ void ESP::compute_gf_ik_triclinic()
             for (ny = -nby; ny <= nby; ny++) {
               //qy = unitk_lamda[1] + 2.0 * MY_PI * ny_pppm * ny;
 
-              double ph_2_ky_c = order * MY_PI * fabs(lper/ny_pppm + ny) / spreading_select_c;
+              double ph_2_ky_c = order * MY_PI * fabs(static_cast<double>(lper)/ny_pppm + ny) / spreading_select_c;
               wy = 0.00;
               if (ph_2_ky_c <= 1.00) {
                 ph_2_ky_c = 2.0 * ph_2_ky_c - 1.0;
@@ -1396,7 +1362,7 @@ void ESP::compute_gf_ik_triclinic()
               for (nz = -nbz; nz <= nbz; nz++) {
                 //qz = unitk_lamda[2] + 2.0 * MY_PI * nz_pppm * nz;
 
-                double ph_2_kz_c = order * MY_PI * fabs(mper/nz_pppm + nz) / spreading_select_c;
+                double ph_2_kz_c = order * MY_PI * fabs(static_cast<double>(mper)/nz_pppm + nz) / spreading_select_c;
                 wz = 0.00;
                 if (ph_2_kz_c <= 1.00) {
                   ph_2_kz_c = 2.0 * ph_2_kz_c - 1.0;
@@ -1479,7 +1445,7 @@ void ESP::compute_gf_ad()
 
   const double scale_x = (order * MY_PI) / ((double)nx_pppm * spreading_select_c);
   const double scale_y = (order * MY_PI) / ((double)ny_pppm * spreading_select_c);
-  const double scale_z = (order * MY_PI) / ((double)nz_pppm * spreading_select_c * slab_volfactor);
+  const double scale_z = (order * MY_PI) / ((double)nz_pppm * spreading_select_c);
 
   for (int i = 0; i < 6; i++) sf_coeff[i] = 0.0;
 
@@ -1538,7 +1504,6 @@ void ESP::compute_gf_ad()
 
   // pointers
   double *g1 = greensfn;
-  double *g2 = greensfn2;
 
   const double *p1 = sf_precoeff1;
   const double *p2 = sf_precoeff2;
@@ -1565,7 +1530,6 @@ void ESP::compute_gf_ad()
         // sqk
         const double sqk = qx2[ii] + qy2[ll] + qz2[mm];
         g1[n] = 0.0;
-        g2[n] = 0.0;
         if (sqk == 0.0) continue;
 
         // denom = (sumx*sumy*sumz)^2  (sumx=denomx[ii], etc.)
@@ -1579,17 +1543,11 @@ void ESP::compute_gf_ad()
         const double krc_old = std::sqrt(sqk) * cutoff / select_c;
         const double x = 2.0 * krc_old - 1.0;
 
-        double poly, dpoly_dx;
-        poly_and_deriv_horner(x, fourier_split_poly_coeff, num_of_Fourier_poly, poly, dpoly_dx);
-
-        const double poly_virial = 2.0 * krc_old * dpoly_dx;
+        const double poly = poly_horner(x, fourier_split_poly_coeff, num_of_Fourier_poly);
 
         const double invden = 1.0 / denom;
 
         g1[n] = (MY_2PI * poly) * invden / sqk;
-
-        const double sqk2 = sqk * sqk;
-        g2[n] = (MY_2PI * poly_virial) * invden / sqk2;
 
         const double gg = g1[n];
         c0 += p1[n] * gg;  c1 += p2[n] * gg;
@@ -2152,7 +2110,7 @@ void ESP::poisson_ik_triclinic()
 void ESP::poisson_ad()
 {
   int i,j,k,n;
-  double eng,eng_virial;
+  double eng;
 
   // transform charge density (r -> k)
 
@@ -2175,12 +2133,7 @@ void ESP::poisson_ad()
       n = 0;
       for (i = 0; i < nfft; i++) {
         eng = s2 * greensfn[i] * (work1[n]*work1[n] + work1[n+1]*work1[n+1]);
-        eng_virial = s2 * greensfn2[i] * (work1[n]*work1[n] + work1[n+1]*work1[n+1]);
-        for (j = 0; j < 6; j++)
-        {
-          virial[j] += eng*vg[i][j]; // The first term
-          virial[j] += eng_virial*vg2[i][j]; // The second term
-        }
+        for (j = 0; j < 6; j++) virial[j] += eng*vg[i][j];
         if (eflag_global) energy += eng;
         n += 2;
       }
@@ -2449,7 +2402,7 @@ void ESP::fieldforce_ad()
 
   double hx_inv = nx_pppm/xprd;
   double hy_inv = ny_pppm/yprd;
-  double hz_inv = nz_pppm/zprd;
+  double hz_inv = nz_pppm/(zprd*slab_volfactor);
 
   // loop over my charges, interpolate electric field from nearby grid points
   // (nx,ny,nz) = global coords of grid pt to "lower left" of charge

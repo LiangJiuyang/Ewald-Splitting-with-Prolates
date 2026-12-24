@@ -43,6 +43,11 @@ def name_key(name):
     return " ".join(w for w in re.findall(r"\w+", name) if len(w) > 1)
 
 
+def plain_title(title):
+    """Title without LaTeX marks: '\\(\\mathrm{log}\\) N' -> 'log N'."""
+    return " ".join(re.sub(r"\\\(|\\\)|\\mathrm|[{}]", "", title).split())
+
+
 def citing_works():
     cursor = "*"
     while cursor:
@@ -69,7 +74,7 @@ def main():
         authors = {name_key(a["author"]["display_name"]) for a in work["authorships"]}
         works.append({
             "id": short_id(work["id"]),
-            "title": work["title"],
+            "title": plain_title(work["title"]),
             "doi": work["doi"],
             "date": work["publication_date"],
             "countries": codes,

@@ -1,6 +1,6 @@
 {
  "source": "https://openalex.org",
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "paper": {
   "id": "W4415198463",
   "title": "Accelerating molecular dynamics simulations using fast Ewald summation with prolates",

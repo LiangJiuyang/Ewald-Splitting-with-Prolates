@@ -311,10 +311,13 @@ Last updated in December 2026. If a paper is missing, please open an issue.
 ### ESP around the world
 
 <p align="center">
-  <a href="https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/"><img src="docs/images/citation-globe.png" alt="A globe with water molecules above the countries and regions where ESP has found its way into research" width="75%"></a>
+  <a href="https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/citation-globe.png">
+    <img src="docs/images/citation-globe.webp" alt="A turning globe with water molecules above the countries and regions where ESP has found its way into research" width="75%">
+  </picture></a>
 </p>
 
-ESP is open source, shared to lend a hand to any research that needs it. The [interactive map](https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/) shows the 14 countries and regions where it has found its way into research. The locations are the author affiliations of 22 works that cite the ESP paper ([OpenAlex](https://openalex.org), 24 December 2026).
+ESP is open source, shared to lend a hand to any research that needs it. The [interactive map](https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/) shows the 14 countries and regions where it has found its way into research. The locations are the author affiliations of 22 works that cite the ESP paper ([OpenAlex](https://openalex.org), 25 December 2026).
 
 ## Developers
 

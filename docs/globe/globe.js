@@ -11,6 +11,8 @@ const ATOMS = 48000; // on the whole globe, if there were no sea
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const MOLECULE = 0.025; // radius of the oxygen atom, in units of the globe radius
 const CLUSTER_SPACING = 0.041; // distance scale between the molecules of one place
+const LOOP = 16; // seconds after which the motion of the molecules and lines repeats
+const RATE = (2 * Math.PI) / LOOP;
 const HEIGHT = 1.026 + 1.25 * MOLECULE; // of the molecules, from the center of the globe
 const SUN = new THREE.Vector3(-0.62, 0.58, 0.53).normalize(); // relative to the camera
 const NEAR = 0.86; // distance of the camera when a place is selected, relative to the full view
@@ -250,7 +252,7 @@ function link(from, to, time, random) {
     uniforms: {
       time,
       offset: { value: random() },
-      speed: { value: 0.16 / Math.max(angle, 0.35) },
+      speed: { value: Math.ceil((0.16 * LOOP) / Math.max(angle, 0.35)) / LOOP },
       strength: { value: 1 },
       drawn: { value: 1 }, // part of the line that is visible during the entrance
     },
@@ -350,7 +352,7 @@ export function createGlobe(container, {
     const north = up.clone().cross(east);
     const here = works.filter((work) => work.countries.includes(region.code));
     const radius = shrink * (CLUSTER_SPACING * Math.sqrt(here.length) + MOLECULE);
-    const item = { region, up, radius, label: null, side: [0, 1], partners: new Set() };
+    const item = { region, up, radius, label: null, side: [0, 1], opacity: 0, partners: new Set() };
     here.forEach((work, i) => {
       const r = here.length === 1 ? 0 : shrink * CLUSTER_SPACING * Math.sqrt(i + 0.5);
       const angle = i * GOLDEN_ANGLE;
@@ -422,14 +424,14 @@ export function createGlobe(container, {
     sun.copy(SUN).applyQuaternion(camera.quaternion);
     molecules.forEach((m, i) => {
       const grow = shrink * m.size * m.grown;
-      m.at.copy(m.up).multiplyScalar(HEIGHT + 0.007 * Math.sin(1.7 * t + m.phase));
-      m.at.x += 0.004 * Math.sin(2.3 * t + 3 * m.phase);
-      m.at.z += 0.004 * Math.sin(1.9 * t + 5 * m.phase);
+      m.at.copy(m.up).multiplyScalar(HEIGHT + 0.007 * Math.sin(4 * RATE * t + m.phase));
+      m.at.x += 0.004 * Math.sin(6 * RATE * t + 3 * m.phase);
+      m.at.z += 0.004 * Math.sin(5 * RATE * t + 5 * m.phase);
       // The shadow falls on the side away from the sun.
       offset.copy(m.up).addScaledVector(sun, -0.022).normalize();
       turn.setFromUnitVectors(front, offset);
       shadows.setMatrixAt(i, matrix.compose(offset.multiplyScalar(1.011), turn, flatScale.setScalar(2.1 * MOLECULE * grow)));
-      turn.setFromAxisAngle(m.spin, m.phase + 0.55 * t);
+      turn.setFromAxisAngle(m.spin, m.phase + RATE * t);
       const o = MOLECULE * grow;
       const h = 0.62 * o;
       oxygen.setMatrixAt(i, matrix.makeScale(o, o, o).setPosition(m.at));
@@ -586,7 +588,7 @@ export function createGlobe(container, {
       if (at) {
         const { width: w, height: h } = item;
         // Near the edge of the globe a cluster is seen from the side, so it is narrower.
-        const thick = (MOLECULE * shrink) / item.radius;
+        const thick = Math.min(1, (1.6 * MOLECULE * shrink) / item.radius);
         const [rx, ry] = [0, 1].map((axis) => at.r * (thick + (1 - thick)
           * Math.sqrt(1 - Math.min(1, item.up.dot(point.setFromMatrixColumn(camera.matrixWorld, axis)) ** 2))));
         const boxAt = ([x, y]) => ({
@@ -608,7 +610,11 @@ export function createGlobe(container, {
         if (item.shiftX !== target.x - at.x || item.shiftY !== target.y - at.y) dirty = true;
         item.label.style.transform = `translate(${(at.x + item.shiftX).toFixed(1)}px, ${(at.y + item.shiftY).toFixed(1)}px)`;
       }
-      item.label.classList.toggle('shown', Boolean(item.box) && age > 3.4);
+      const target = item.box && age > 3.4 ? 1 : 0;
+      item.opacity = animate() ? approach(item.opacity, target, delta, 0.01) : target;
+      if (item.opacity !== target) dirty = true;
+      item.label.style.opacity = item.opacity.toFixed(2);
+      item.label.classList.toggle('shown', target === 1);
       item.label.classList.toggle('active', Boolean(first(item)));
     }
   }
@@ -641,7 +647,11 @@ export function createGlobe(container, {
   const timer = new THREE.Timer();
   function tick(now) {
     timer.update(now);
-    const delta = Math.min(timer.getDelta(), 0.25);
+    step(Math.min(timer.getDelta(), 0.25));
+  }
+
+  /** Move everything by `delta` seconds and draw it if something has changed. */
+  function step(delta) {
     if (flight) {
       flight.t = Math.min(1, flight.t + delta / flight.seconds);
       const s = flight.t * flight.t * (3 - 2 * flight.t);
@@ -655,7 +665,7 @@ export function createGlobe(container, {
     controls.autoRotate = moving && !hovered && !selected && !dragging && !flight;
     if (controls.update(delta)) dirty = true;
     if (moving) {
-      time.value += delta;
+      time.value = (time.value + delta) % LOOP;
       dirty = true;
     }
     if (age < 6) {
@@ -701,6 +711,16 @@ export function createGlobe(container, {
   }).observe(container);
 
   return {
+    loop: LOOP,
+    /** Draw one picture of a film: the time in seconds, and the place below the camera. */
+    draw(seconds, lat, lon, delta) {
+      time.value = seconds;
+      camera.position.copy(toVector(lat, lon, zoom * distance));
+      camera.updateMatrixWorld();
+      sky.quaternion.copy(camera.quaternion); // the stars stand still in the picture
+      dirty = true;
+      step(delta);
+    },
     setMoving(value) { moving = value; dirty = true; },
     relabel,
     /** Turn the globe to a place and select it. With null, return to the full view. */

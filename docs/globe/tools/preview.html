@@ -8,10 +8,14 @@
   <style>
     html, body { background: transparent; }
     body { display: block; height: auto; min-height: 0; }
-    main { position: relative; width: 1000px; height: 430px; margin: 0; padding: 0; border-radius: 14px; overflow: hidden; }
-    #stage { height: 430px; }
-    .text { position: absolute; left: 610px; top: 150px; width: 340px; }
-    h1 { font-size: 40px; }
+    main { position: relative; width: 1000px; height: 430px; margin: 0; padding: 0; border-radius: 14px; overflow: hidden; background: var(--back); }
+    #stage { width: 620px; height: 430px; } /* the labels stay in it */
+    /* The README shows the picture at about 63 % of its size, so the text is large. */
+    .labels span { font-size: 19px; line-height: 25px; }
+    .text { position: absolute; left: 640px; top: 116px; width: 330px; }
+    h1 { margin-bottom: 18px; font-size: 46px; }
+    .note { font-size: 20px; line-height: 1.45; }
+    .note span { display: block; }
     #stage canvas { animation: none; }
   </style>
   <script type="importmap">
@@ -21,7 +25,7 @@
 <body>
   <main>
     <div id="stage"></div>
-    <div class="text"><h1>ESP around the world</h1><p class="note"></p></div>
+    <div class="text"><h1>ESP around the world</h1><p class="note"><span id="works"></span><span>Source: OpenAlex</span></p></div>
   </main>
   <script type="module">
     import { createGlobe } from '../globe.js';
@@ -36,8 +40,8 @@
       place: () => ({ x: 310, y: 232, r: 172 }),
       nameOf: (region) => region.en,
     });
-    document.querySelector('.note').textContent =
-      `Author affiliations of ${data.citing_works} works that cite the ESP paper. Source: OpenAlex`;
+    document.querySelector('#works').textContent =
+      `Author affiliations of ${data.citing_works} works that cite the ESP paper.`;
   </script>
 </body>
 </html>

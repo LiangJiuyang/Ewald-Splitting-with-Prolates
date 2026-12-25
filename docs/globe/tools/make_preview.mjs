@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const DOCS = fileURLToPath(new URL('../..', import.meta.url));
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SIZE = { width: 1000, height: 430 }; // as in preview.html
-const GLOBE = { x: 50, y: 0, width: 540, height: 430 }; // the part that changes, with even x and y
+const GLOBE = { x: 0, y: 0, width: 620, height: 430 }; // the part that changes (#stage), with even x and y
 const FRAMES = 200;
 const QUALITY = Number(process.env.QUALITY ?? 60);
 

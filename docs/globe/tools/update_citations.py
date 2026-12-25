@@ -3,7 +3,7 @@
 
 Usage: python3 update_citations.py
 
-Writes ../data/citations.json and the numbers in the README of the repository.
+Writes ../data/citations.json and the number of countries and regions in the README of the repository.
 Needs Python 3.9 or later and no other packages.
 
 A work counts once for each country or region in the affiliations of its authors.
@@ -82,15 +82,10 @@ def replace_once(pattern, new, text):
 
 
 def new_readme(result):
-    """README with the numbers of `result` in the section about the globe."""
-    day = datetime.date.fromisoformat(result["date"])
+    """README with the number of countries and regions in the section about the globe."""
     text = README.read_text(encoding="utf-8")
-    text = replace_once(r"shows the \d+ countries and regions",
+    return replace_once(r"shows the \d+ countries and regions",
                         f"shows the {len(result['regions'])} countries and regions", text)
-    return replace_once(
-        r"of \d+ works that cite the ESP paper \(\[OpenAlex\]\(https://openalex\.org\), [^)]*\)",
-        f"of {result['citing_works']} works that cite the ESP paper "
-        f"([OpenAlex](https://openalex.org), {day.day} {day:%B %Y})", text)
 
 
 def main():

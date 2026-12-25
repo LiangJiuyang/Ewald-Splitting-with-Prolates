@@ -317,7 +317,7 @@ Last updated in December 2026. If a paper is missing, please open an issue.
   </picture></a>
 </p>
 
-ESP is open source, shared to lend a hand to any research that needs it. The [interactive map](https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/) shows the 14 countries and regions where it has found its way into research. The locations are the author affiliations of 22 works that cite the ESP paper ([OpenAlex](https://openalex.org), 25 December 2026).
+ESP is open source, shared to lend a hand to any research that needs it. The [interactive map](https://liangjiuyang.github.io/Ewald-Splitting-with-Prolates/globe/) shows the 14 countries and regions where it has found its way into research.
 
 ## Developers
 

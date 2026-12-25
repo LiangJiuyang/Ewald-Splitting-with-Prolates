@@ -14,6 +14,8 @@ Then open <http://localhost:8000/globe/>. Add `?lang=zh` or `?lang=en` to choose
 
 ## Update the data
 
+The workflow [`update-globe.yml`](../../.github/workflows/update-globe.yml) does this on the first day of every month and commits the result to `main`. To start it at another time, open the Actions tab on GitHub, choose "Update the globe page" and then "Run workflow". By hand:
+
 ```bash
 python3 docs/globe/tools/update_citations.py
 ```
@@ -22,7 +24,7 @@ python3 docs/globe/tools/update_citations.py
 node docs/globe/tools/make_preview.mjs
 ```
 
-The first script gets the citing works from [OpenAlex](https://openalex.org), and writes `data/citations.json` with the date and the numbers in the README of the repository. It stops without writing if its counts differ from the counts by country that OpenAlex reports, or if many works have disappeared since the last update. The second script needs Node.js 22 or later and Google Chrome. It takes the pictures for the README from `tools/preview.html`: the turning globe `docs/images/citation-globe.webp`, and `docs/images/citation-globe.png` for visitors who prefer less motion. Run it only if the works have changed.
+The first script gets the citing works from [OpenAlex](https://openalex.org), and writes `data/citations.json` with the date and the numbers in the README of the repository. It stops without writing if its counts differ from the counts by country that OpenAlex reports, or if many works have disappeared since the last update. The second script needs Node.js 22 or later and Google Chrome. It takes the pictures for the README from `tools/preview.html`: the turning globe `docs/images/citation-globe.webp`, and `docs/images/citation-globe.png` for visitors who prefer less motion. The workflow runs it only if the works have changed.
 
 A work counts once in every country or region where its authors have an affiliation, so the counts can add up to more than the number of works. Works without an affiliation in OpenAlex are not on the map. A self-citation is a work that shares an author with the ESP paper. The script compares names, because OpenAlex can have several IDs for one person.
 

@@ -10,14 +10,14 @@ const wide = matchMedia('(min-width: 900px)');
 
 const text = {
   en: {
-    title: 'ESP around the world',
+    title: 'With thanks to researchers around the world',
     globe: 'Globe with one water molecule for each work above the countries and regions of its authors. The list has the same data.',
     pause: 'Pause',
     move: 'Play',
     works: (n) => `${n} ${n === 1 ? 'work' : 'works'}`,
   },
   zh: {
-    title: 'ESP 在世界各地',
+    title: '感谢世界各地的研究者',
     globe: '地球，每项工作是一个水分子，位于其作者单位所在的国家和地区上方。列表包含相同的数据。',
     pause: '暂停',
     move: '播放',

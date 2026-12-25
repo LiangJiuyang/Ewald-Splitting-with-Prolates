@@ -1,4 +1,4 @@
-# ESP around the world
+# With thanks to researchers around the world
 
 A static page with a globe that shows the author affiliations of works that cite the [ESP paper](https://doi.org/10.1038/s41467-026-73232-8). It has no build step and no server code.
 

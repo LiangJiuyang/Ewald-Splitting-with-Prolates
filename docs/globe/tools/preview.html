@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Source of docs/images/citation-globe.png. See "Preview image" in ../README.md. -->
+<!-- Source of docs/images/citation-globe.png and .webp. make_preview.mjs takes the pictures. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -12,7 +12,7 @@
     #stage { height: 430px; }
     .text { position: absolute; left: 610px; top: 150px; width: 340px; }
     h1 { font-size: 40px; }
-    .labels span, #stage canvas { transition: none; animation: none; }
+    #stage canvas { animation: none; }
   </style>
   <script type="importmap">
     { "imports": { "three": "../vendor/three/three.module.min.js" } }
@@ -27,7 +27,7 @@
     import { createGlobe } from '../globe.js';
     const load = async (file) => (await fetch(file)).json();
     const [data, land] = [await load('../data/citations.json'), await load('../data/land.json')];
-    createGlobe(document.querySelector('#stage'), {
+    window.globe = createGlobe(document.querySelector('#stage'), {
       land,
       regions: data.regions,
       works: data.works,
@@ -37,7 +37,7 @@
       nameOf: (region) => region.en,
     });
     document.querySelector('.note').textContent =
-      `Author affiliations of ${data.citing_works} works that cite the ESP paper. OpenAlex, ${data.date}`;
+      `Author affiliations of ${data.citing_works} works that cite the ESP paper. Source: OpenAlex`;
   </script>
 </body>
 </html>

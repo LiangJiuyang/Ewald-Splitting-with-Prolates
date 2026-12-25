@@ -18,20 +18,13 @@ Then open <http://localhost:8000/globe/>. Add `?lang=zh` or `?lang=en` to choose
 python3 docs/globe/tools/update_citations.py
 ```
 
-The script gets the citing works from [OpenAlex](https://openalex.org) and writes `data/citations.json` with the date. It stops without writing if its counts differ from the counts by country that OpenAlex reports.
-
-A work counts once in every country or region where its authors have an affiliation, so the counts can add up to more than the number of works. Works without an affiliation in OpenAlex are not on the map. A self-citation is a work that shares an author with the ESP paper. The script compares names, because OpenAlex can have several IDs for one person. Check new entries by hand.
-
-## Preview image
-
-`docs/images/citation-globe.png` is a picture of `tools/preview.html`. To renew it after a data update, start the local server and run Chrome:
-
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-  --window-size=1000,430 --force-device-scale-factor=1.5 --default-background-color=00000000 \
-  --virtual-time-budget=6000 --screenshot=docs/images/citation-globe.png \
-  http://localhost:8000/globe/tools/preview.html
+node docs/globe/tools/make_preview.mjs
 ```
+
+The first script gets the citing works from [OpenAlex](https://openalex.org), and writes `data/citations.json` with the date and the numbers in the README of the repository. It stops without writing if its counts differ from the counts by country that OpenAlex reports, or if many works have disappeared since the last update. The second script needs Node.js 22 or later and Google Chrome. It takes the pictures for the README from `tools/preview.html`: the turning globe `docs/images/citation-globe.webp`, and `docs/images/citation-globe.png` for visitors who prefer less motion. Run it only if the works have changed.
+
+A work counts once in every country or region where its authors have an affiliation, so the counts can add up to more than the number of works. Works without an affiliation in OpenAlex are not on the map. A self-citation is a work that shares an author with the ESP paper. The script compares names, because OpenAlex can have several IDs for one person.
 
 ## Files from other projects
 

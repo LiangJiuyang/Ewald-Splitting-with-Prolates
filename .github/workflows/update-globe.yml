@@ -1,4 +1,4 @@
-# Renews the data of docs/globe, the numbers in the README and its pictures once a month.
+# Renews the data of docs/globe, the number in the README and its pictures once a month.
 name: Update the globe page
 
 on:

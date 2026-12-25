@@ -19,6 +19,10 @@
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.min.js" } }
   </script>
+  <link rel="modulepreload" href="globe.js">
+  <link rel="modulepreload" href="vendor/three/OrbitControls.js">
+  <link rel="modulepreload" href="vendor/three/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three/three.core.min.js">
   <script type="module" src="main.js"></script>
 </head>
 <body>
@@ -31,20 +35,24 @@
   <main>
     <section class="intro">
       <h1><span class="en">ESP around the world</span><span class="zh">ESP 在世界各地</span></h1>
-      <p class="en count">Researchers in <b data-n="regions">–</b> countries and regions refer to ESP in their work. <span class="molecules">A water molecule stands for one work. A work with authors in several places has one in each of them, joined by a line.</span></p>
-      <p class="zh count"><b data-n="regions">–</b> 个国家和地区的研究者在工作中提到了 ESP。<span class="molecules">一个水分子代表一篇文献；作者来自多地的，每处各有一个，用连线相连。</span></p>
+      <p class="en count">Researchers in <b data-n="regions">–</b> countries and regions refer to ESP in their work. <span class="molecules">A water molecule stands for one work. Molecules joined by a line are the same work, with authors in both places.</span></p>
+      <p class="zh count"><b data-n="regions">–</b> 个国家和地区的研究者在工作中提到了 ESP。<span class="molecules">一个水分子代表一篇文献；连线两端是同一篇，作者来自不同的地方。</span></p>
     </section>
 
     <section class="globe">
       <div id="stage" role="img"></div>
       <div id="tip" role="status" hidden><strong></strong><span></span></div>
-      <button id="move" class="controls" type="button" hidden></button>
+      <button id="move" type="button" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M5.5 3.5v9m5-9v9"/><path class="play" d="M5.5 3.5v9l7-4.5z"/></svg></button>
     </section>
 
     <section class="places">
       <p id="flat-note" class="note" hidden><span class="en">This browser does not support WebGL, so a flat map is shown instead of the globe. A larger marker means more works.</span><span class="zh">此浏览器不支持 WebGL，因此以平面地图代替地球。标记越大，文献越多。</span></p>
       <p id="error" class="note" hidden><span class="en">The data could not be loaded.</span><span class="zh">无法加载数据。</span></p>
-      <ul id="list"></ul>
+      <div id="list">
+        <ul class="several"></ul>
+        <p class="note"><span class="en">With one work each</span><span class="zh">各有一篇</span></p>
+        <ul class="single"></ul>
+      </div>
       <div id="detail" hidden>
         <button id="back" type="button"><span class="en">← All places</span><span class="zh">← 全部地点</span></button>
         <h2></h2>
@@ -54,8 +62,8 @@
     </section>
 
     <section class="foot">
-      <p class="en source">The locations are the author affiliations of <span data-n="citing_works">–</span> works that cite the <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP paper</a>, <span data-n="self_citations">–</span> of them self-citations. They are not the locations of visitors. Source: <a href="https://openalex.org">OpenAlex</a>, <time data-n="date">–</time>.</p>
-      <p class="zh source">位置取自 <span data-n="citing_works">–</span> 篇引用 <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP 论文</a>的文献的作者单位，其中自引 <span data-n="self_citations">–</span> 篇，不是访客的位置。来源：<a href="https://openalex.org">OpenAlex</a>，<time data-n="date">–</time>。</p>
+      <p class="en source">The locations are the author affiliations of <span data-n="citing_works">–</span> works that cite the <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP paper</a>, <span data-n="self_citations">–</span> of them self-citations (open circles in the list). They are not the locations of visitors. Source: <a href="https://openalex.org">OpenAlex</a>, <time data-n="date">–</time>.</p>
+      <p class="zh source">位置取自 <span data-n="citing_works">–</span> 篇引用 <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP 论文</a>的文献的作者单位，其中自引 <span data-n="self_citations">–</span> 篇（列表中的空心圆点）。这些不是访客的位置。来源：<a href="https://openalex.org">OpenAlex</a>，<time data-n="date">–</time>。</p>
       <noscript><img src="../images/citation-globe.png" alt="Globe with the countries and regions of researchers who refer to ESP" width="100%"><p class="note">The globe and the list need JavaScript. The counts are also in <a href="data/citations.json">citations.json</a>. 地球和列表需要 JavaScript。</p></noscript>
     </section>
   </main>

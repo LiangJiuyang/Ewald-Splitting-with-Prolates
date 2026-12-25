@@ -39,6 +39,8 @@ async function load(file) {
   return response.json();
 }
 
+const globeCode = import('./globe.js'); // loads at the same time as the data
+globeCode.catch(() => {}); // handled below
 const [data, land] = await Promise.all([load('data/citations.json'), load('data/land.json')])
   .catch((error) => { $('#error').hidden = false; throw error; });
 const { regions, works } = data;
@@ -47,7 +49,7 @@ for (const node of document.querySelectorAll('[data-n]')) {
   node.textContent = node.dataset.n === 'regions' ? regions.length : data[node.dataset.n];
 }
 
-let map;
+let map = null; // until the globe is ready
 let hovered = null;
 let selected = null;
 let moving = !reducedMotion.matches;
@@ -64,17 +66,37 @@ function create(tag, content, parent) {
   return node;
 }
 
+/** Emphasize a place or a work on the globe while the pointer or the keyboard focus is on `node`. */
+function pointFrom(node, region, work = null) {
+  const start = () => map?.point(region.code, work);
+  const stop = () => map?.point(null);
+  node.addEventListener('pointerenter', start);
+  node.addEventListener('pointerleave', stop);
+  node.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) start(); });
+  node.addEventListener('focusout', stop);
+}
+
+const buttons = new Map(); // place -> its button in the list
 /** Fill the list of places, or the works of the selected place, in the current language. */
 function fillList() {
-  $('#list').replaceChildren(...regions.map((region) => {
+  const itemOf = (region) => {
     const item = create('li');
     const button = create('button', undefined, item);
     button.type = 'button';
     create('span', nameOf(region), button);
-    create('b', region.works, button);
-    button.addEventListener('click', () => { map.select(region.code); show({ region, work: null }, true); });
+    if (region.works > 1) {
+      // One dot for each work, as on the globe. Self-citations are open circles.
+      const dots = create('i', undefined, button);
+      for (let i = 0; i < region.works; i++) create('i', undefined, dots).className = i < region.works - region.self_citations ? '' : 'self';
+      create('b', region.works, button);
+    }
+    button.addEventListener('click', () => { map?.select(region.code); show({ region, work: null }, true); });
+    pointFrom(button, region);
+    buttons.set(region, button);
     return item;
-  }));
+  };
+  $('#list .several').replaceChildren(...regions.filter((region) => region.works > 1).map(itemOf));
+  $('#list .single').replaceChildren(...regions.filter((region) => region.works === 1).map(itemOf));
 }
 
 function fillDetail() {
@@ -84,14 +106,17 @@ function fillDetail() {
   $('#detail ol').replaceChildren(...works.filter((w) => w.countries.includes(region.code)).map((work) => {
     const item = create('li');
     item.classList.toggle('active', work === active);
-    create('a', work.title, item).href = work.doi ?? `https://openalex.org/${work.id}`;
+    const link = create('a', work.title, item);
+    link.href = work.doi ?? `https://openalex.org/${work.id}`;
     create('span', note(work), item);
+    pointFrom(item, region, work);
     return item;
   }));
 }
 
 /** Show the works of a place, or the list of places if `next` is null. */
 function show(next, focus = false) {
+  map?.point(null);
   const before = selected;
   selected = next;
   $('#list').hidden = Boolean(next);
@@ -102,7 +127,7 @@ function show(next, focus = false) {
     if (focus) $('#back').focus({ preventScroll: true });
     if (focus && !wide.matches) stage.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   } else if (focus && before) {
-    $('#list').children[regions.indexOf(before.region)].firstChild.focus({ preventScroll: true });
+    buttons.get(before.region).focus({ preventScroll: true });
   }
 }
 
@@ -126,29 +151,37 @@ function fillTip() {
 
 function setMoving(value) {
   moving = value;
-  map.setMoving(value);
-  move.textContent = value ? t().pause : t().move;
+  map?.setMoving(value);
+  move.classList.toggle('paused', !value);
+  move.title = value ? t().pause : t().move;
+  move.setAttribute('aria-label', move.title);
+}
+
+function goBack() {
+  map?.select(null);
+  show(null, true);
 }
 
 function setLanguage(lang) {
   root.lang = lang;
   document.title = t().title;
   stage.setAttribute('aria-label', t().globe);
-  move.textContent = moving ? t().pause : t().move;
+  setMoving(moving);
   fillList();
   if (selected) fillDetail();
   if (hovered) fillTip();
-  map.relabel();
+  map?.relabel();
 }
+setLanguage(root.lang);
 
 const options = { land, regions, works, nameOf, onHover, onSelect: (next) => show(next) };
 try {
-  const { createGlobe } = await import('./globe.js');
+  const { createGlobe } = await globeCode;
   map = createGlobe(stage, {
     ...options,
     moving,
     animate: () => !reducedMotion.matches,
-    view: { lat: 27, lon: 62 },
+    view: { lat: 34, lon: 72 },
     // On a wide screen the globe stands left of the text.
     place: (width, height) => (wide.matches
       ? { x: 0.325 * width, y: 0.52 * height, r: Math.min(0.4 * height, 0.265 * width) }
@@ -164,7 +197,8 @@ try {
 }
 
 move.addEventListener('click', () => setMoving(!moving));
-$('#back').addEventListener('click', () => { map.select(null); show(null, true); });
+$('#back').addEventListener('click', goBack);
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && selected) goBack(); });
 reducedMotion.addEventListener('change', () => setMoving(!reducedMotion.matches));
 for (const link of document.querySelectorAll('.language')) {
   link.addEventListener('click', (event) => {
@@ -173,4 +207,4 @@ for (const link of document.querySelectorAll('.language')) {
     setLanguage(link.hreflang);
   });
 }
-setLanguage(root.lang);
+if (selected) map.select(selected.region.code); // chosen in the list before the globe was ready

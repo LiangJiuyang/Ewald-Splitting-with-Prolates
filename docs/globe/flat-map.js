@@ -47,5 +47,6 @@ export function createFlatMap(container, { land, regions, onHover, onSelect }) {
     setMoving() {},
     relabel() {},
     select(code) { select(regions.find((r) => r.code === code) ?? null); },
+    point(code) { for (const [key, circle] of markers) circle.classList.toggle('pointed', key === code); },
   };
 }

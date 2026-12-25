@@ -15,9 +15,6 @@ const text = {
     pause: 'Pause',
     move: 'Play',
     works: (n) => `${n} ${n === 1 ? 'work' : 'works'}`,
-    self: (n) => `${n} ${n === 1 ? 'self-citation' : 'self-citations'}`,
-    selfWork: 'self-citation',
-    join: ', ',
   },
   zh: {
     title: 'ESP 在世界各地',
@@ -25,9 +22,6 @@ const text = {
     pause: '暂停',
     move: '播放',
     works: (n) => `${n} 篇文献`,
-    self: (n) => `其中自引 ${n} 篇`,
-    selfWork: '自引',
-    join: '，',
   },
 };
 const t = () => text[root.lang];
@@ -54,10 +48,8 @@ let hovered = null;
 let selected = null;
 let moving = !reducedMotion.matches;
 
-const summary = (region) => [
-  t().works(region.works), ...(region.self_citations ? [t().self(region.self_citations)] : []),
-].join(t().join);
-const note = (work) => [work.date.slice(0, 7), ...(work.self_citation ? [t().selfWork] : [])].join(t().join);
+const summary = (region) => t().works(region.works);
+const month = (work) => work.date.slice(0, 7);
 
 function create(tag, content, parent) {
   const node = document.createElement(tag);
@@ -85,9 +77,9 @@ function fillList() {
     button.type = 'button';
     create('span', nameOf(region), button);
     if (region.works > 1) {
-      // One dot for each work, as on the globe. Self-citations are open circles.
+      // One dot for each work, as on the globe.
       const dots = create('i', undefined, button);
-      for (let i = 0; i < region.works; i++) create('i', undefined, dots).className = i < region.works - region.self_citations ? '' : 'self';
+      for (let i = 0; i < region.works; i++) create('i', undefined, dots);
       create('b', region.works, button);
     }
     button.addEventListener('click', () => { map?.select(region.code); show({ region, work: null }, true); });
@@ -108,7 +100,7 @@ function fillDetail() {
     item.classList.toggle('active', work === active);
     const link = create('a', work.title, item);
     link.href = work.doi ?? `https://openalex.org/${work.id}`;
-    create('span', note(work), item);
+    create('span', month(work), item);
     pointFrom(item, region, work);
     return item;
   }));
@@ -146,7 +138,7 @@ function onHover(next, at) {
 function fillTip() {
   const { region, work } = hovered;
   tip.children[0].textContent = work ? work.title : nameOf(region);
-  tip.children[1].textContent = work ? note(work) : summary(region);
+  tip.children[1].textContent = work ? month(work) : summary(region);
 }
 
 function setMoving(value) {

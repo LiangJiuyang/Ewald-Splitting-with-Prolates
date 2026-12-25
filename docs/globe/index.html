@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP around the world</title>
+  <meta name="description" content="ESP (Ewald summation with prolates) in research around the world, by country and region. Locations are author affiliations of works that cite the ESP paper.">
+  <meta name="theme-color" content="#070b13">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.count, .molecules, .source, .places, .globe { display: none; } main { width: auto !important; max-width: 800px; margin: 0 auto !important; } .foot { margin-top: 0 !important; }</style></noscript>
+  <script>
+    // Set the language before the first paint: ?lang=zh or ?lang=en, else the browser setting.
+    (() => {
+      const asked = new URLSearchParams(location.search).get('lang') ?? navigator.language;
+      document.documentElement.lang = /^zh/i.test(asked) ? 'zh' : 'en';
+    })();
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+  <link rel="modulepreload" href="globe.js">
+  <link rel="modulepreload" href="vendor/three/OrbitControls.js">
+  <link rel="modulepreload" href="vendor/three/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three/three.core.min.js">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="https://github.com/LiangJiuyang/Ewald-Splitting-with-Prolates"><img src="../images/logo-dark.svg" alt="LAMMPS-ESP" width="158" height="32"></a>
+    <a class="en language" href="?lang=zh" lang="zh" hreflang="zh">中文</a>
+    <a class="zh language" href="?lang=en" lang="en" hreflang="en">English</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1><span class="en">ESP around the world</span><span class="zh">ESP 在世界各地</span></h1>
+      <p class="en count">ESP is open source, shared to lend a hand to any research that needs it. It has found its way into the work of researchers in <b data-n="regions">–</b> countries and regions.</p>
+      <p class="zh count">ESP 开源共享，愿为每一项需要它的研究出一份力。如今，它已走进 <b data-n="regions">–</b> 个国家和地区的科研工作。</p>
+      <p class="molecules note"><span class="en">A water molecule stands for one work. Molecules joined by a line are the same work, with authors in both places.</span><span class="zh">一个水分子代表一项工作；连线两端是同一项，作者来自不同的地方。</span></p>
+    </section>
+
+    <section class="globe">
+      <div id="stage" role="img"></div>
+      <div id="tip" role="status" hidden><strong></strong><span></span></div>
+      <button id="move" type="button" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M5.5 3.5v9m5-9v9"/><path class="play" d="M5.5 3.5v9l7-4.5z"/></svg></button>
+    </section>
+
+    <section class="places">
+      <p id="flat-note" class="note" hidden><span class="en">This browser does not support WebGL, so a flat map is shown instead of the globe. A larger marker means more works.</span><span class="zh">此浏览器不支持 WebGL，因此以平面地图代替地球。标记越大，工作越多。</span></p>
+      <p id="error" class="note" hidden><span class="en">The data could not be loaded.</span><span class="zh">无法加载数据。</span></p>
+      <div id="list">
+        <ul class="several"></ul>
+        <p class="note"><span class="en">With one work each</span><span class="zh">各有一项</span></p>
+        <ul class="single"></ul>
+      </div>
+      <div id="detail" hidden>
+        <button id="back" type="button"><span class="en">← All places</span><span class="zh">← 全部地点</span></button>
+        <h2></h2>
+        <p class="note"></p>
+        <ol></ol>
+      </div>
+    </section>
+
+    <section class="foot">
+      <p class="en source">The locations are the author affiliations of <span data-n="citing_works">–</span> works that cite the <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP paper</a>, not the locations of visitors. Source: <a href="https://openalex.org">OpenAlex</a>, <time data-n="date">–</time>.</p>
+      <p class="zh source">位置取自 <span data-n="citing_works">–</span> 项工作的作者单位，不是访客的位置。这些工作都引用了 <a href="https://doi.org/10.1038/s41467-026-73232-8">ESP 论文</a>。来源：<a href="https://openalex.org">OpenAlex</a>，<time data-n="date">–</time>。</p>
+      <noscript><img src="../images/citation-globe.png" alt="Globe with water molecules above 14 countries and regions" width="100%"><p class="note">The globe and the list need JavaScript. The counts are also in <a href="data/citations.json">citations.json</a>. 地球和列表需要 JavaScript。</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

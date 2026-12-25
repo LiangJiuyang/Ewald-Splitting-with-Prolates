@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source of docs/images/citation-globe.png. See "Preview image" in ../README.md. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Preview image of the globe</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    html, body { background: transparent; }
+    body { display: block; height: auto; min-height: 0; }
+    main { position: relative; width: 1000px; height: 430px; margin: 0; padding: 0; border-radius: 14px; overflow: hidden; }
+    #stage { height: 430px; }
+    .text { position: absolute; left: 610px; top: 150px; width: 340px; }
+    h1 { font-size: 40px; }
+    .labels span, #stage canvas { transition: none; animation: none; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <main>
+    <div id="stage"></div>
+    <div class="text"><h1>ESP around the world</h1><p class="note"></p></div>
+  </main>
+  <script type="module">
+    import { createGlobe } from '../globe.js';
+    const load = async (file) => (await fetch(file)).json();
+    const [data, land] = [await load('../data/citations.json'), await load('../data/land.json')];
+    createGlobe(document.querySelector('#stage'), {
+      land,
+      regions: data.regions,
+      works: data.works,
+      moving: false,
+      view: { lat: 60, lon: 10 }, // shows North America, Europe and Asia
+      place: () => ({ x: 310, y: 232, r: 172 }),
+      nameOf: (region) => region.en,
+    });
+    document.querySelector('.note').textContent =
+      `Author affiliations of ${data.citing_works} works that cite the ESP paper. OpenAlex, ${data.date}`;
+  </script>
+</body>
+</html>

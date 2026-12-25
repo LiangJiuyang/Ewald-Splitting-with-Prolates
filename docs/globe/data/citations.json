@@ -1,0 +1,375 @@
+{
+ "source": "https://openalex.org",
+ "date": "2026-12-24",
+ "paper": {
+  "id": "W4415198463",
+  "title": "Accelerating molecular dynamics simulations using fast Ewald summation with prolates",
+  "doi": "https://doi.org/10.1038/s41467-026-73232-8"
+ },
+ "citing_works": 22,
+ "self_citations": 9,
+ "without_country": 0,
+ "regions": [
+  {
+   "code": "CN",
+   "works": 11,
+   "self_citations": 6,
+   "lat": 32.5,
+   "lon": 106.34,
+   "en": "China",
+   "zh": "中国"
+  },
+  {
+   "code": "US",
+   "works": 10,
+   "self_citations": 8,
+   "lat": 39.54,
+   "lon": -97.48,
+   "en": "United States",
+   "zh": "美国"
+  },
+  {
+   "code": "SE",
+   "works": 2,
+   "self_citations": 1,
+   "lat": 65.86,
+   "lon": 19.02,
+   "en": "Sweden",
+   "zh": "瑞典"
+  },
+  {
+   "code": "GB",
+   "works": 2,
+   "self_citations": 0,
+   "lat": 54.4,
+   "lon": -2.12,
+   "en": "United Kingdom",
+   "zh": "英国"
+  },
+  {
+   "code": "AU",
+   "works": 1,
+   "self_citations": 0,
+   "lat": -24.13,
+   "lon": 134.05,
+   "en": "Australia",
+   "zh": "澳大利亚"
+  },
+  {
+   "code": "AT",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 47.52,
+   "lon": 14.13,
+   "en": "Austria",
+   "zh": "奥地利"
+  },
+  {
+   "code": "CL",
+   "works": 1,
+   "self_citations": 0,
+   "lat": -38.15,
+   "lon": -72.32,
+   "en": "Chile",
+   "zh": "智利"
+  },
+  {
+   "code": "DK",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 55.97,
+   "lon": 9.02,
+   "en": "Denmark",
+   "zh": "丹麦"
+  },
+  {
+   "code": "DE",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 50.96,
+   "lon": 9.68,
+   "en": "Germany",
+   "zh": "德国"
+  },
+  {
+   "code": "HK",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 22.45,
+   "lon": 114.1,
+   "en": "Hong Kong",
+   "zh": "中国香港"
+  },
+  {
+   "code": "IN",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 22.69,
+   "lon": 79.36,
+   "en": "India",
+   "zh": "印度"
+  },
+  {
+   "code": "JP",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 36.14,
+   "lon": 138.44,
+   "en": "Japan",
+   "zh": "日本"
+  },
+  {
+   "code": "KG",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 41.67,
+   "lon": 74.53,
+   "en": "Kyrgyzstan",
+   "zh": "吉尔吉斯斯坦"
+  },
+  {
+   "code": "ES",
+   "works": 1,
+   "self_citations": 0,
+   "lat": 40.09,
+   "lon": -3.46,
+   "en": "Spain",
+   "zh": "西班牙"
+  }
+ ],
+ "works": [
+  {
+   "id": "W7252876194",
+   "title": "Enabling high-accuracy cosmological N-body ensembles on a single consumer GPU",
+   "doi": "https://doi.org/10.21203/rs.3.rs-12023566/v1",
+   "date": "2026-12-18",
+   "countries": [
+    "CN"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7252491610",
+   "title": "Accurate Error Estimation and Parameter Selection for Ewald Summation with Prolates",
+   "doi": "https://doi.org/10.1021/acs.jctc.6c01764",
+   "date": "2026-12-15",
+   "countries": [
+    "CN",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7252306715",
+   "title": "Accelerating Brinkman flow computations using dual-space kernel splitting",
+   "doi": "https://doi.org/10.48550/arxiv.2612.19989",
+   "date": "2026-12-12",
+   "countries": [
+    "SE"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7251523242",
+   "title": "Apodized spectral method with energy stability for hyperbolic PDEs on smooth irregular domains",
+   "doi": "https://doi.org/10.48550/arxiv.2612.18074",
+   "date": "2026-12-11",
+   "countries": [
+    "US"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7250240518",
+   "title": "AI agents write the fastest GPU molecular dynamics engine",
+   "doi": "https://doi.org/10.48550/arxiv.2612.15283",
+   "date": "2026-12-09",
+   "countries": [
+    "ES"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7213452149",
+   "title": "Explicit and Parallelized Octupole and Hexadecapole Moment Interactions in Flexible Smooth Particle Mesh Ewald",
+   "doi": "https://doi.org/10.1021/acs.jctc.6c01790",
+   "date": "2026-12-07",
+   "countries": [
+    "GB"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7236564185",
+   "title": "Kernel Design in Particle Mesh Ewald Methods: Splitting, Interpolation, and Upsampling",
+   "doi": "https://doi.org/10.48550/arxiv.2611.23737",
+   "date": "2026-11-18",
+   "countries": [
+    "CN",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7226041030",
+   "title": "Solvation behavior and interfacial adsorption in liquid-phase conversion of cellulose to levoglucosenone over a solid acid catalyst: A molecular dynamics study",
+   "doi": "https://doi.org/10.1016/j.molliq.2026.130027",
+   "date": "2026-11-13",
+   "countries": [
+    "CN",
+    "JP",
+    "KG"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7124250837",
+   "title": "An O(log N) Monte Carlo Method for Periodic Coulomb Systems",
+   "doi": "https://doi.org/10.1137/26m1841938",
+   "date": "2026-10-28",
+   "countries": [
+    "CN",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7207593640",
+   "title": "Computational design of siRNAs targeting SIRT7 in gynaecological cancers with cell-penetrating peptide-based delivery assessment",
+   "doi": "https://doi.org/10.1016/j.compbiolchem.2026.109390",
+   "date": "2026-09-03",
+   "countries": [
+    "IN"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7202265772",
+   "title": "Analytic Boundary Terms for Arbitrary Crystal Geometries and Direct-Sum Evaluation of Madelung Constants in Triclinic Lattices",
+   "doi": "https://doi.org/10.1021/acs.jctc.6c01289",
+   "date": "2026-08-13",
+   "countries": [
+    "CN"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7160138086",
+   "title": "Quantum Simulation of Electronic Structure via Quantum Fast Multipole Method",
+   "doi": "https://doi.org/10.1103/b2vn-zf6c",
+   "date": "2026-08-10",
+   "countries": [
+    "AU",
+    "US"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7201980002",
+   "title": "Fast Ewald summation with prolates for charged systems in the NPT ensemble",
+   "doi": "https://doi.org/10.1016/j.jcp.2026.115286",
+   "date": "2026-08-08",
+   "countries": [
+    "CN",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7170147728",
+   "title": "Random Batch Sum-of-Gaussians Method for Molecular Dynamics of Born-Mayer-Huggins Systems",
+   "doi": "https://doi.org/10.4208/aamm.oa-2025-0301",
+   "date": "2026-07-24",
+   "countries": [
+    "CN"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7167646191",
+   "title": "Spectral Diffusion for Protein Dynamics",
+   "doi": "https://doi.org/10.48550/arxiv.2607.04134",
+   "date": "2026-07-05",
+   "countries": [
+    "DE",
+    "DK",
+    "GB"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7167042468",
+   "title": "LSR-Net: Long-Short-Range Operator Learning for Pattern Dynamics on Manifolds",
+   "doi": "https://doi.org/10.48550/arxiv.2607.00750",
+   "date": "2026-07-01",
+   "countries": [
+    "CN",
+    "HK"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7166654987",
+   "title": "An Adaptive Fast Algorithm for Periodic Coulomb Lattice Sums in Arbitrary Unit Cells",
+   "doi": "https://doi.org/10.48550/arxiv.2606.28608",
+   "date": "2026-06-26",
+   "countries": [
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7165808473",
+   "title": "The Finite Coulomb Lattice Sum: A Resolution of Conditional Convergence through Exact Shape and Size",
+   "doi": "https://doi.org/10.1021/acs.jpclett.6c01587",
+   "date": "2026-06-24",
+   "countries": [
+    "CN"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7163924165",
+   "title": "Prolate spheroidal wave functions enable fast and exponent-aware long-range machine learning interatomic potentials",
+   "doi": "https://doi.org/10.48550/arxiv.2606.06617",
+   "date": "2026-06-04",
+   "countries": [
+    "CN",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W7157620525",
+   "title": "Efficient boundary elements for the Smoluchowski diffusion equation",
+   "doi": "https://doi.org/10.48550/arxiv.2604.25852",
+   "date": "2026-04-28",
+   "countries": [
+    "AT",
+    "CL"
+   ],
+   "self_citation": false
+  },
+  {
+   "id": "W7149950788",
+   "title": "Fast summation of Stokes potentials using a new kernel-splitting in the DMK framework",
+   "doi": "https://doi.org/10.1016/j.jcp.2026.114892",
+   "date": "2026-04-05",
+   "countries": [
+    "SE",
+    "US"
+   ],
+   "self_citation": true
+  },
+  {
+   "id": "W4416778193",
+   "title": "Truncated kernel windowed Fourier projection: a fast algorithm for the 3D free-space wave equation",
+   "doi": "https://doi.org/10.48550/arxiv.2511.20824",
+   "date": "2025-11-25",
+   "countries": [
+    "US"
+   ],
+   "self_citation": true
+  }
+ ]
+}

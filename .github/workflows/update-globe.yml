@@ -1,0 +1,48 @@
+# Renews the data of docs/globe, the numbers in the README and its pictures once a month.
+name: Update the globe page
+
+on:
+  schedule:
+    - cron: "23 5 1 * *" # 05:23 UTC on the first day of the month
+  workflow_dispatch: # or by hand in the Actions tab
+
+permissions:
+  contents: write # commit the new files
+  pages: write # publish them
+
+concurrency: update-globe
+
+jobs:
+  update:
+    runs-on: macos-latest # has Chrome and the fonts of the page
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get the data from OpenAlex
+        run: python3 docs/globe/tools/update_citations.py
+
+      - name: Renew the pictures if the works have changed
+        run: |
+          lines=$(git diff --numstat docs/globe/data/citations.json | cut -f1)
+          if [ "${lines:-0}" -le 1 ]; then
+            echo "Only the date is new."
+          else
+            node docs/globe/tools/make_preview.mjs
+          fi
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/globe/data/citations.json docs/images
+          if git diff --cached --quiet; then
+            echo "Nothing is new."
+            exit 0
+          fi
+          git commit -m "docs: update the data of the globe page"
+          git push
+          # A push by a workflow does not start a Pages build by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
